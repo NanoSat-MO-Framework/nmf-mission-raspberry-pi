@@ -28,12 +28,12 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.ccsds.moims.mo.mal.structures.Duration;
 import org.ccsds.moims.mo.mal.structures.UInteger;
-import org.ccsds.moims.mo.platform.camera.structures.CameraSettings;
-import org.ccsds.moims.mo.platform.camera.structures.Picture;
-import org.ccsds.moims.mo.platform.camera.structures.PictureFormat;
-import org.ccsds.moims.mo.platform.camera.structures.PictureFormatList;
-import org.ccsds.moims.mo.platform.camera.structures.PixelResolution;
-import org.ccsds.moims.mo.platform.camera.structures.PixelResolutionList;
+import org.ccsds.moims.mo.platform.structures.CameraSettings;
+import org.ccsds.moims.mo.platform.structures.Picture;
+import org.ccsds.moims.mo.platform.structures.PictureFormat;
+import org.ccsds.moims.mo.platform.structures.PictureFormatList;
+import org.ccsds.moims.mo.platform.structures.PixelResolution;
+import org.ccsds.moims.mo.platform.structures.PixelResolutionList;
 
 /**
  *

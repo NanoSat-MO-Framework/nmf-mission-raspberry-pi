@@ -38,9 +38,10 @@ import org.ccsds.moims.mo.mal.structures.Identifier;
 import org.ccsds.moims.mo.mal.structures.IdentifierList;
 import org.ccsds.moims.mo.mal.structures.LongList;
 import org.ccsds.moims.mo.mal.transport.MALMessageHeader;
-import org.ccsds.moims.mo.softwaremanagement.appslauncher.AppsLauncherHelper;
-import org.ccsds.moims.mo.softwaremanagement.appslauncher.body.ListAppResponse;
-import org.ccsds.moims.mo.softwaremanagement.appslauncher.consumer.AppsLauncherAdapter;
+import org.ccsds.moims.mo.sm.appslauncher.AppsLauncherHelper;
+import org.ccsds.moims.mo.sm.appslauncher.AppsLauncherServiceInfo;
+import org.ccsds.moims.mo.sm.appslauncher.body.ListAppResponse;
+import org.ccsds.moims.mo.sm.appslauncher.consumer.AppsLauncherAdapter;
 
 public class AppManagerGround {
 
@@ -69,7 +70,7 @@ public class AppManagerGround {
             IdentifierList domain = serviceSMAppsLauncher.getConnectionDetails().getDomain();
 
             return HelperArchive.getArchiveCOMObjectList(archiveService.getArchiveStub(),
-                    AppsLauncherHelper.APPSLAUNCHER_SERVICE.APP_OBJECT_TYPE, domain, appResponse.getAppInstIds());
+                    AppsLauncherServiceInfo.APPDETAILS_OBJECT_TYPE, domain, appResponse.getAppIds());
         } catch (MALInteractionException | MALException ex) {
             LOGGER.log(Level.SEVERE, "Failed to list Apps from NanoSat: ", ex);
         }
@@ -99,7 +100,7 @@ public class AppManagerGround {
         // unsubscribeFromPreviousEvents(objId);
         try {
             // subscribeToEvents(objId);
-            serviceSMAppsLauncher.getAppsLauncherStub().stopApp(ids, new AppsLauncherAdapter() {
+            serviceSMAppsLauncher.getAppsLauncherStub().stopApp(ids, null, new AppsLauncherAdapter() {
 
                 @Override
                 public void stopAppAckReceived(MALMessageHeader msgHeader, java.util.Map qosProperties) {

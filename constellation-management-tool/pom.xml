@@ -15,12 +15,19 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <parent>
+        <groupId>int.esa.nmf</groupId>
+        <artifactId>nanosat-mo-framework</artifactId>
+        <version>5.0</version>
+        <relativePath/>
+    </parent>
+
     <groupId>int.esa.nmf.sdk</groupId>
     <artifactId>constellation-management-tool</artifactId>
     <version>1.1-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>NMF Mission Raspberry Pi - Constellation Management Tool (CMT)</name>
+    <name>NMF Mission Raspberry Pi - Constellation Management Tool</name>
     <description>The Constellation Management Tool is a tool to orchestrate and simulate satellite constellations using the NMF.</description>
     <url>http://www.esa.int</url>
 
@@ -63,8 +70,7 @@
     <dependencies>
         <dependency>
             <groupId>int.esa.nmf.core</groupId>
-            <artifactId>ground-mo-adapter</artifactId>
-            <version>4.0-SNAPSHOT</version>
+            <artifactId>nmf-composites</artifactId>
         </dependency>
         <dependency>
             <groupId>com.intellij</groupId>

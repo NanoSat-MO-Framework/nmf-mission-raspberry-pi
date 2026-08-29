@@ -27,14 +27,17 @@ package esa.mo.nmf.provider;
 import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.ccsds.moims.mo.com.InvalidArgumentException;
+import org.ccsds.moims.mo.mal.InternalException;
 import org.ccsds.moims.mo.mal.MALException;
 import org.ccsds.moims.mo.mal.MALInteractionException;
+import org.ccsds.moims.mo.mal.UnknownException;
 import org.ccsds.moims.mo.mal.structures.Identifier;
 import org.ccsds.moims.mo.mal.structures.LongList;
-import org.ccsds.moims.mo.platform.gps.structures.NearbyPositionDefinition;
-import org.ccsds.moims.mo.platform.gps.structures.NearbyPositionDefinitionList;
-import org.ccsds.moims.mo.platform.gps.structures.Position;
-import org.ccsds.moims.mo.platform.gps.structures.PositionExtraDetails;
+import org.ccsds.moims.mo.platform.structures.NearbyPosition;
+import org.ccsds.moims.mo.platform.structures.NearbyPositionList;
+import org.ccsds.moims.mo.platform.structures.Position;
+import org.ccsds.moims.mo.platform.structures.PositionExtraDetails;
 
 
 /**
@@ -119,7 +122,7 @@ public class Geofence {
 
     private void addNearbyPosition(GeofenceData geofence) {
         try {
-            NearbyPositionDefinitionList nearbyPositionDefinitionList = new NearbyPositionDefinitionList();
+            NearbyPositionList nearbyPositionDefinitionList = new NearbyPositionList();
 
             Identifier name = new Identifier(String.valueOf(geofence.appId)); // TODO: add random chars to make name unique
             String description = String.valueOf(geofence.appId);
@@ -131,7 +134,7 @@ public class Geofence {
                 0f,
                 positionExtraDetails
             );
-            NearbyPositionDefinition newNearbyPosition = new NearbyPositionDefinition(name, description, distanceBoundary, position);
+            NearbyPosition newNearbyPosition = new NearbyPosition(name, description, distanceBoundary, position);
             nearbyPositionDefinitionList.add(newNearbyPosition);
 
             LongList objInstIds = this.supervisor.getPlatformServices().getGPSService().addNearbyPosition(nearbyPositionDefinitionList);
@@ -169,7 +172,8 @@ public class Geofence {
             LongList ids = new LongList();
             ids.add(appId);
             this.supervisor.getAppsLauncherService().runApp(null, null);
-        } catch (MALInteractionException | MALException ex) {            
+        } catch (MALInteractionException | MALException | UnknownException
+                | InvalidArgumentException | InternalException ex) {            
             LOGGER.log(Level.SEVERE, "Failed to start App: " + ex.getMessage());
         }
     }

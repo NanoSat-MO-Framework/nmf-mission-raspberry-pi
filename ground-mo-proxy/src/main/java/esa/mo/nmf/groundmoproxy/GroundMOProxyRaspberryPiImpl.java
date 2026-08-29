@@ -34,22 +34,25 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.ccsds.moims.mo.com.COMHelper;
 import org.ccsds.moims.mo.com.COMService;
+import org.ccsds.moims.mo.com.DuplicateException;
+import org.ccsds.moims.mo.com.InvalidArgumentException;
 import org.ccsds.moims.mo.com.archive.provider.QueryInteraction;
-import org.ccsds.moims.mo.com.archive.structures.ArchiveDetails;
-import org.ccsds.moims.mo.com.archive.structures.ArchiveDetailsList;
-import org.ccsds.moims.mo.com.archive.structures.ArchiveQuery;
-import org.ccsds.moims.mo.com.archive.structures.ArchiveQueryList;
+import org.ccsds.moims.mo.com.structures.ArchiveDetails;
+import org.ccsds.moims.mo.com.structures.ArchiveDetailsList;
+import org.ccsds.moims.mo.com.structures.ArchiveQuery;
+import org.ccsds.moims.mo.com.structures.ArchiveQueryList;
 import org.ccsds.moims.mo.com.archivesync.ArchiveSyncHelper;
 import org.ccsds.moims.mo.com.archivesync.body.GetTimeResponse;
 import org.ccsds.moims.mo.com.structures.ObjectType;
 import org.ccsds.moims.mo.com.structures.ObjectTypeList;
-import org.ccsds.moims.mo.common.directory.structures.ProviderSummaryList;
-import org.ccsds.moims.mo.common.directory.structures.ServiceFilter;
-import org.ccsds.moims.mo.common.structures.ServiceKey;
+import org.ccsds.moims.mo.com.structures.ProviderList;
+import org.ccsds.moims.mo.com.structures.ServiceFilter;
+import org.ccsds.moims.mo.mal.structures.ServiceId;
 import org.ccsds.moims.mo.mal.MALException;
 import org.ccsds.moims.mo.mal.MALInteractionException;
 import org.ccsds.moims.mo.mal.MOErrorException;
@@ -59,6 +62,7 @@ import org.ccsds.moims.mo.mal.structures.FineTime;
 import org.ccsds.moims.mo.mal.structures.HeterogeneousList;
 import org.ccsds.moims.mo.mal.structures.Identifier;
 import org.ccsds.moims.mo.mal.structures.IdentifierList;
+import org.ccsds.moims.mo.mal.structures.Time;
 import org.ccsds.moims.mo.mal.structures.UOctet;
 import org.ccsds.moims.mo.mal.structures.URI;
 import org.ccsds.moims.mo.mal.structures.UShort;
@@ -122,22 +126,21 @@ public class GroundMOProxyRaspberryPiImpl extends GroundMOProxy {
 
         // Add the Action service rerouting stuff
         COMService serviceType = ActionHelper.ACTION_SERVICE;
-        ServiceKey serviceKey = new ServiceKey(serviceType.getArea().getNumber(),
+        ServiceId serviceKey = new ServiceId(serviceType.getArea().getNumber(),
                 serviceType.getServiceNumber(), serviceType.getArea().getVersion());
-        ServiceFilter sf = new ServiceFilter(new Identifier("*"), domain,
-                new Identifier("*"), null, new Identifier("*"), serviceKey, new UShortList());
+        ServiceFilter sf = new ServiceFilter(new Identifier("*"), domain, serviceKey, null);
 
         try {
-            final ProviderSummaryList actionsCD = localDirectoryService.lookupProvider(sf, null);
+            final ProviderList actionsCD = localDirectoryService.lookup(sf, null);
 
             // Cycle through the NMF Apps and sync them!
             for (int i = 0; i < actionsCD.size(); i++) {
-                ProviderSummaryList psl = new ProviderSummaryList();
+                ProviderList psl = new ProviderList();
                 psl.add(actionsCD.get(i));
                 // Needs some work!
 
                 try {
-                    final SingleConnectionDetails connectionDetails = AppsLauncherManager.getSingleConnectionDetailsFromProviderSummaryList(psl);
+                    final SingleConnectionDetails connectionDetails = AppsLauncherManager.getSingleConnectionDetailsFromProviderList(psl);
                     try {
                         synchronized (actionURIs) {
                             URI localActionURI = actionURIs.get(connectionDetails.getDomain());
@@ -161,7 +164,7 @@ public class GroundMOProxyRaspberryPiImpl extends GroundMOProxy {
                     // Do nothing!
                 }
             }
-        } catch (MALInteractionException ex) {
+        } catch (MALInteractionException | InvalidArgumentException ex) {
             Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(Level.SEVERE, null, ex);
         } catch (MALException ex) {
             Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(Level.SEVERE, null, ex);
@@ -171,22 +174,21 @@ public class GroundMOProxyRaspberryPiImpl extends GroundMOProxy {
         // Sync the COM Archives
         // ---------------------
         serviceType = ArchiveSyncHelper.ARCHIVESYNC_SERVICE;
-        serviceKey = new ServiceKey(serviceType.getArea().getNumber(),
+        serviceKey = new ServiceId(serviceType.getArea().getNumber(),
                 serviceType.getServiceNumber(), serviceType.getArea().getVersion());
-        sf = new ServiceFilter(new Identifier("*"), domain, new Identifier("*"),
-                null, new Identifier("*"), serviceKey, new UShortList());
+        sf = new ServiceFilter(new Identifier("*"), domain, serviceKey, null);
 
         try {
-            final ProviderSummaryList archiveSyncsCD = localDirectoryService.lookupProvider(sf, null);
+            final ProviderList archiveSyncsCD = localDirectoryService.lookup(sf, null);
             ArrayList<ArchiveSyncConsumerServiceImpl> archiveSyncs = new ArrayList<>();
 
             // Cycle through the NMF Apps and sync them!
             for (int i = 0; i < archiveSyncsCD.size(); i++) {
-                ProviderSummaryList psl = new ProviderSummaryList();
+                ProviderList psl = new ProviderList();
                 psl.add(archiveSyncsCD.get(i));
 
                 try {
-                    final SingleConnectionDetails connectionDetails = AppsLauncherManager.getSingleConnectionDetailsFromProviderSummaryList(psl);
+                    final SingleConnectionDetails connectionDetails = AppsLauncherManager.getSingleConnectionDetailsFromProviderList(psl);
                     try {
                         ArchiveSyncConsumerServiceImpl archSync = new ArchiveSyncConsumerServiceImpl(connectionDetails);
                         archiveSyncs.add(archSync);
@@ -200,7 +202,7 @@ public class GroundMOProxyRaspberryPiImpl extends GroundMOProxy {
             }
 
             this.syncRemoteArchiveWithLocalArchive(archiveSyncs);
-        } catch (MALInteractionException ex) {
+        } catch (MALInteractionException | InvalidArgumentException ex) {
             Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(Level.SEVERE, null, ex);
         } catch (MALException ex) {
             Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(Level.SEVERE, null, ex);
@@ -218,13 +220,13 @@ public class GroundMOProxyRaspberryPiImpl extends GroundMOProxy {
             ArchiveSyncConsumerServiceImpl archiveSync = archiveSyncs.get(i);
 
             GetTimeResponse response = archiveSync.getArchiveSyncStub().getTime();
-            FineTime lastSyncTime = response.getLastSyncTime();
+            Time lastSyncTime = response.getLastSyncTime();
 
             if (lastSyncTime.getValue() == 0) {
                 lastSyncTime = latestTimestampForProvider(archiveSync);
             }
 
-            FineTime until = response.getCurrentTime();
+            Time until = response.getCurrentTime();
 
             Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(
                     Level.INFO,
@@ -249,14 +251,12 @@ public class GroundMOProxyRaspberryPiImpl extends GroundMOProxy {
                 } catch (MALException ex) {
                     Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(
                             Level.SEVERE, null, ex);
-                } catch (MALInteractionException ex) {
-                    if (COMHelper.DUPLICATE_ERROR_NUMBER.equals(ex.getStandardError().getErrorNumber())) {
-                        Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(
-                                Level.SEVERE, "The object already exists!");
-                    } else {
-                        Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(
-                                Level.SEVERE, "Error!", ex);
-                    }
+                } catch (DuplicateException ex) {
+                    Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(
+                            Level.SEVERE, "The object already exists!");
+                } catch (MALInteractionException | InvalidArgumentException ex) {
+                    Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(
+                            Level.SEVERE, "Error!", ex);
                 }
             }
             // Change the Archive URI to be the one of the local COM Archive service
@@ -280,18 +280,17 @@ public class GroundMOProxyRaspberryPiImpl extends GroundMOProxy {
         GroundMOProxyRaspberryPiImpl proxy = new GroundMOProxyRaspberryPiImpl();
     }
 
-    private FineTime latestTimestampForProvider(ArchiveSyncConsumerServiceImpl archiveSync) {
+    private Time latestTimestampForProvider(ArchiveSyncConsumerServiceImpl archiveSync) {
         // We have to return the value as the most recent COM Object timestamp!
 
         // Do a query on the COM Objects for the latest one!
-        FineTime timeInFarFuture = new FineTime(Long.MAX_VALUE);
+        Time timeInFarFuture = new Time(Long.MAX_VALUE);
         String text = HelperTime.time2readableString(timeInFarFuture);
         Logger.getLogger(GroundMOProxy.class.getName()).log(Level.FINE,
                 "The time in the future is: " + text);
 
         ArchiveQuery archiveQuery = new ArchiveQuery(
                 archiveSync.getConnectionDetails().getDomain(),
-                null,
                 null,
                 0L,
                 null,
@@ -301,41 +300,38 @@ public class GroundMOProxyRaspberryPiImpl extends GroundMOProxy {
                 null
         );
 
-        ArchiveQueryList archiveQueryList = new ArchiveQueryList();
-        archiveQueryList.add(archiveQuery);
-
         final Semaphore semaphore = new Semaphore(0);
-        final ArchiveDetails arch = new ArchiveDetails();
+        final AtomicReference<Time> latest = new AtomicReference<>();
 
         ObjectType objType = new ObjectType(new UShort(0), new UShort(0), new UOctet((short) 0), new UShort(0));
 
         try {
             super.localCOMServices.getArchiveService().query(false, objType,
-                    archiveQueryList, null, new QueryInteractionImpl(arch, semaphore));
+                    archiveQuery, null, new QueryInteractionImpl(latest, semaphore));
         } catch (MALException ex) {
             Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (MALInteractionException ex) {
+        } catch (MALInteractionException | InvalidArgumentException ex) {
             Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(Level.SEVERE, null, ex);
         }
 
         try {
             semaphore.acquire();
-            return arch.getTimestamp();
+            return latest.get();
         } catch (InterruptedException ex) {
             Logger.getLogger(GroundMOProxyRaspberryPiImpl.class.getName()).log(Level.SEVERE, null, ex);
         }
 
-        return new FineTime(0);
+        return new Time(0);
     }
 
     private static class QueryInteractionImpl extends QueryInteraction {
 
-        private final ArchiveDetails arch;
+        private final AtomicReference<Time> latest;
         private final Semaphore semaphore;
 
-        public QueryInteractionImpl(ArchiveDetails arch, Semaphore semaphore) {
+        public QueryInteractionImpl(AtomicReference<Time> latest, Semaphore semaphore) {
             super(null);
-            this.arch = arch;
+            this.latest = latest;
             this.semaphore = semaphore;
         }
 
@@ -348,21 +344,17 @@ public class GroundMOProxyRaspberryPiImpl extends GroundMOProxy {
         public MALMessage sendUpdate(ObjectType objType, IdentifierList domain,
                 ArchiveDetailsList objDetails, HeterogeneousList objBodies)
                 throws MALInteractionException, MALException {
-            // Should never reach this because we asked for one single object, the latest!
-            Logger.getLogger(GroundMOProxy.class.getName()).log(Level.WARNING,
-                    "Something is wrong! sendUpdate is not expected to be called!");
+            // The query is sorted and asks for the latest object, so the first update
+            // to arrive carries the timestamp being looked for.
+            if (objDetails != null && !objDetails.isEmpty()) {
+                latest.compareAndSet(null, objDetails.get(0).getTimestamp());
+            }
             return null;
         }
 
         @Override
-        public MALMessage sendResponse(ObjectType objType, IdentifierList domain,
-                ArchiveDetailsList objDetails, HeterogeneousList objBodies)
-                throws MALInteractionException, MALException {
-            if (objDetails != null && !objDetails.isEmpty()) {
-                arch.setTimestamp(objDetails.get(0).getTimestamp());
-            } else {
-                arch.setTimestamp(new FineTime(0));
-            }
+        public MALMessage sendResponse() throws MALInteractionException, MALException {
+            latest.compareAndSet(null, new Time(0));
             semaphore.release();
             return null;
         }

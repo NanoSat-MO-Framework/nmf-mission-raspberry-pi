@@ -35,8 +35,8 @@ import org.ccsds.moims.mo.mal.structures.BooleanList;
 import org.ccsds.moims.mo.mal.structures.Identifier;
 import org.ccsds.moims.mo.mal.structures.IdentifierList;
 import org.ccsds.moims.mo.mal.transport.MALMessageHeader;
-import org.ccsds.moims.mo.softwaremanagement.packagemanagement.body.FindPackageResponse;
-import org.ccsds.moims.mo.softwaremanagement.packagemanagement.consumer.PackageManagementAdapter;
+import org.ccsds.moims.mo.sm.packagemanagement.body.FindPackageResponse;
+import org.ccsds.moims.mo.sm.packagemanagement.consumer.PackageManagementAdapter;
 
 /**
  * This class implements the functionality of the NMF Package Management Service

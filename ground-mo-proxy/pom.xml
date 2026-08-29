@@ -48,8 +48,8 @@
     <dependencies>
         <dependency>
             <groupId>int.esa.nmf.core</groupId>
-            <artifactId>generic-ground-mo-proxy</artifactId>
-            <version>4.0-SNAPSHOT</version>
+            <artifactId>nmf-composites</artifactId>
+            <version>5.0</version>
         </dependency>
     </dependencies>
     

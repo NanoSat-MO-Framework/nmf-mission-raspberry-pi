@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>int.esa.nmf.mission.raspberrypi</groupId>
@@ -44,8 +45,8 @@
     </developers>
 
     <properties>
-        <esa.nmf.version>4.0-SNAPSHOT</esa.nmf.version>
-        <out.folder.output>space-file-system</out.folder.output>
+        <esa.nmf.version>5.0</esa.nmf.version>
+        <out.folder.output>space-filesystem</out.folder.output>
         <out.folder.nmf>nanosat-mo-framework</out.folder.nmf>
         <mission.outputdir>${project.build.directory}/${out.folder.output}</mission.outputdir>
     </properties>
@@ -54,11 +55,11 @@
         <!-- We need this to run apps: -->
         <dependency>
             <groupId>int.esa.nmf.core</groupId>
-            <artifactId>nanosat-mo-connector</artifactId>
+            <artifactId>nmf-composites</artifactId>
             <version>${esa.nmf.version}</version>
         </dependency>
         <dependency>
-            <groupId>int.esa.nmf.mission.simulator.moservices.impl</groupId>
+            <groupId>int.esa.nmf.simulator</groupId>
             <artifactId>nmf-platform-impl-sim</artifactId>
             <version>${esa.nmf.version}</version>
         </dependency>
@@ -69,7 +70,7 @@
             <version>1.1-SNAPSHOT</version>
             <exclusions>
                 <exclusion>
-                    <groupId>int.esa.nmf.mission.simulator.moservices.impl</groupId>
+                    <groupId>int.esa.nmf.simulator</groupId>
                     <artifactId>nmf-platform-impl-sim</artifactId>
                 </exclusion>
             </exclusions>
@@ -95,21 +96,25 @@
                 <version>1.4</version>
             </plugin>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.1.0</version>
+                <groupId>int.esa.nmf.core</groupId>
+                <artifactId>nmf-linux-maven-plugin</artifactId>
+                <version>${esa.nmf.version}</version>
                 <executions>
                     <execution>
-                        <id>add-libs-folder</id>
+                        <id>generate-space-filesystem</id>
                         <phase>package</phase>
                         <goals>
-                            <goal>copy-dependencies</goal>
+                            <goal>generate-filesystem</goal>
                         </goals>
                         <configuration>
-                            <outputDirectory>${mission.outputdir}/${out.folder.nmf}/libs</outputDirectory>
-                            <overWriteReleases>false</overWriteReleases>
-                            <overWriteSnapshots>false</overWriteSnapshots>
-                            <overWriteIfNewer>true</overWriteIfNewer>
+                            <supervisorMainClass>esa.mo.nmf.provider.NanoSatMOSupervisorRaspberryPiImpl</supervisorMainClass>
+                            <appsIsolation>linux-userspace</appsIsolation>
+                            <mission>
+                                <missionName>Raspberry Pi</missionName>
+                                <spacecraftName>Raspberry Pi</spacecraftName>
+                                <organizationAbbreviation>esa</organizationAbbreviation>
+                                <organizationName>European Space Agency</organizationName>
+                            </mission>
                         </configuration>
                     </execution>
                 </executions>
@@ -126,7 +131,7 @@
                 <executions>
                     <execution>
                         <id>add-scripts</id>
-                        <phase>validate</phase>
+                        <phase>package</phase>
                         <goals>
                             <goal>copy-resources</goal>
                         </goals>

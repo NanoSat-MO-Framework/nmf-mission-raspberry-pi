@@ -33,24 +33,25 @@ import java.util.logging.Logger;
 import org.ccsds.moims.mo.mal.helpertools.helpers.HelperAttributes;
 import org.ccsds.moims.mo.mal.provider.MALInteraction;
 import org.ccsds.moims.mo.mal.structures.Attribute;
+import org.ccsds.moims.mo.mal.structures.AttributeType;
 import org.ccsds.moims.mo.mal.structures.Duration;
 import org.ccsds.moims.mo.mal.structures.Identifier;
 import org.ccsds.moims.mo.mal.structures.IdentifierList;
 import org.ccsds.moims.mo.mal.structures.LongList;
 import org.ccsds.moims.mo.mal.structures.UInteger;
-import org.ccsds.moims.mo.mal.structures.UOctet;
 import org.ccsds.moims.mo.mal.structures.UShort;
 import org.ccsds.moims.mo.mal.structures.Union;
-import org.ccsds.moims.mo.mc.action.structures.ActionDefinitionDetails;
-import org.ccsds.moims.mo.mc.action.structures.ActionDefinitionDetailsList;
-import org.ccsds.moims.mo.mc.parameter.structures.ParameterDefinitionDetails;
-import org.ccsds.moims.mo.mc.parameter.structures.ParameterDefinitionDetailsList;
-import org.ccsds.moims.mo.mc.parameter.structures.ParameterRawValueList;
-import org.ccsds.moims.mo.mc.structures.ArgumentDefinitionDetails;
-import org.ccsds.moims.mo.mc.structures.ArgumentDefinitionDetailsList;
+import esa.mo.mc.impl.interfaces.ActionNotFoundException;
+import org.ccsds.moims.mo.mc.ExecutionFailedException;
+import org.ccsds.moims.mo.mc.structures.ActionDefinition;
+import org.ccsds.moims.mo.mc.structures.ActionDefinitionList;
+import org.ccsds.moims.mo.mc.structures.ParameterDefinition;
+import org.ccsds.moims.mo.mc.structures.ParameterDefinitionList;
+import org.ccsds.moims.mo.mc.structures.ParameterRawValueList;
+import org.ccsds.moims.mo.mc.structures.ArgumentDefinition;
+import org.ccsds.moims.mo.mc.structures.ArgumentDefinitionList;
 import org.ccsds.moims.mo.mc.structures.AttributeValue;
 import org.ccsds.moims.mo.mc.structures.AttributeValueList;
-import org.ccsds.moims.mo.mc.structures.ConditionalConversionList;
 
 /**
  * The Monitor and Control Adapter for the NanoSat MO Supervisor.
@@ -92,105 +93,94 @@ public class MCRaspberryPiAdapter extends MonitorAndControlNMFAdapter {
         registration.setMode(MCRegistration.RegistrationMode.DONT_UPDATE_IF_EXISTS);
 
         // ------------------ Parameters ------------------
-        ParameterDefinitionDetailsList defs = new ParameterDefinitionDetailsList();
-        IdentifierList paramIdentifiers = new IdentifierList();
+        ParameterDefinitionList defs = new ParameterDefinitionList();
 
-        defs.add(new ParameterDefinitionDetails(
+        defs.add(new ParameterDefinition(
+                new Identifier(PARAMETER_CURRENT_PARTITION),
                 "The Current partition where the OS is running.",
-                Union.STRING_SHORT_FORM.byteValue(),
+                AttributeType.STRING,
                 "",
                 false,
                 new Duration(10),
                 null,
-                null
+                null,
+                false
         ));
-        paramIdentifiers.add(new Identifier(PARAMETER_CURRENT_PARTITION));
 
-        defs.add(new ParameterDefinitionDetails(
+        defs.add(new ParameterDefinition(
+                new Identifier(PARAMETER_LINUX_VERSION),
                 "The version of Linux.",
-                Union.STRING_SHORT_FORM.byteValue(),
+                AttributeType.STRING,
                 "",
                 false,
                 new Duration(10),
                 null,
-                null
+                null,
+                false
         ));
-        paramIdentifiers.add(new Identifier(PARAMETER_LINUX_VERSION));
 
-        defs.add(new ParameterDefinitionDetails(
+        defs.add(new ParameterDefinition(
+                new Identifier(PARAMETER_GEOFENCE),
                 "App Geofence data",
-                Union.STRING_SHORT_FORM.byteValue(),
+                AttributeType.STRING,
                 "",
                 false,
                 new Duration(10),
                 null,
-                null
+                null,
+                false
         ));
-        paramIdentifiers.add(new Identifier(PARAMETER_GEOFENCE));
 
-        registration.registerParameters(paramIdentifiers, defs);
+        registration.registerParameters(defs);
 
         // ------------------ Actions ------------------
-        ActionDefinitionDetailsList actionDefs = new ActionDefinitionDetailsList();
-        IdentifierList actionIdentifiers = new IdentifierList();
+        ActionDefinitionList actionDefs = new ActionDefinitionList();
 
-        ArgumentDefinitionDetailsList arguments1 = new ArgumentDefinitionDetailsList();
+        ArgumentDefinitionList arguments1 = new ArgumentDefinitionList();
         {
-            Byte rawType = Attribute._STRING_TYPE_SHORT_FORM;
+            AttributeType rawType = AttributeType.STRING;
             String rawUnit = "NMEA sentence identifier";
-            ConditionalConversionList conditionalConversions = null;
-            Byte convertedType = null;
-            String convertedUnit = null;
 
-            arguments1.add(new ArgumentDefinitionDetails(new Identifier("0"), null,
-                    rawType, rawUnit, conditionalConversions, convertedType, convertedUnit));
+            arguments1.add(new ArgumentDefinition(new Identifier("0"), null, rawType, rawUnit));
         }
 
-        ActionDefinitionDetails actionDef1 = new ActionDefinitionDetails(
+        ActionDefinition actionDef1 = new ActionDefinition(
+                new Identifier(ACTION_GPS_SENTENCE),
                 "Injects the NMEA sentence identifier into the CAN bus.",
-                new UOctet((short) 0),
                 new UShort(0),
                 arguments1
         );
 
-        ArgumentDefinitionDetailsList arguments2 = new ArgumentDefinitionDetailsList();
+        ArgumentDefinitionList arguments2 = new ArgumentDefinitionList();
         {
-            Byte rawType = Attribute._LONG_TYPE_SHORT_FORM;
+            AttributeType rawType = AttributeType.LONG;
             String rawUnit = "milliseconds";
-            ConditionalConversionList conditionalConversions = null;
-            Byte convertedType = null;
-            String convertedUnit = null;
 
-            arguments2.add(new ArgumentDefinitionDetails(new Identifier("0"), null,
-                    rawType, rawUnit, conditionalConversions, convertedType, convertedUnit));
+            arguments2.add(new ArgumentDefinition(new Identifier("0"), null, rawType, rawUnit));
         }
 
-        ActionDefinitionDetails actionDef2 = new ActionDefinitionDetails(
+        ActionDefinition actionDef2 = new ActionDefinition(
+                new Identifier(ACTION_CLOCK_SET_TIME),
                 "Sets the clock using a diff between the on-board time and the desired time.",
-                new UOctet((short) 0),
                 new UShort(0),
                 arguments2
         );
 
-        ActionDefinitionDetails actionDef3 = new ActionDefinitionDetails(
+        ActionDefinition actionDef3 = new ActionDefinition(
+                new Identifier(ACTION_REBOOT),
                 "Reboots the mityArm.",
-                new UOctet((short) 0),
                 new UShort(0),
-                new ArgumentDefinitionDetailsList()
+                new ArgumentDefinitionList()
         );
 
         actionDefs.add(actionDef1);
         actionDefs.add(actionDef2);
         actionDefs.add(actionDef3);
-        actionIdentifiers.add(new Identifier(ACTION_GPS_SENTENCE));
-        actionIdentifiers.add(new Identifier(ACTION_CLOCK_SET_TIME));
-        actionIdentifiers.add(new Identifier(ACTION_REBOOT));
-
-        LongList actionObjIds = registration.registerActions(actionIdentifiers, actionDefs);
+        registration.registerActions(actionDefs);
     }
 
     @Override
-    public Attribute onGetValue(Identifier identifier, Byte rawType) {
+    public Attribute onGetValue(Identifier identifier, AttributeType rawType) {
         if (PARAMETER_CURRENT_PARTITION.equals(identifier.getValue())) {
             String msg = shellCommander.runCommandAndGetOutputMessage(CMD_CURRENT_PARTITION);
             return (Attribute) HelperAttributes.javaType2Attribute(msg);
@@ -260,23 +250,24 @@ public class MCRaspberryPiAdapter extends MonitorAndControlNMFAdapter {
     }
 
     @Override
-    public UInteger actionArrived(Identifier name, AttributeValueList attributeValues,
-            Long actionInstanceObjId, boolean reportProgress, MALInteraction interaction) {
+    public void actionArrived(Identifier name, AttributeValueList attributeValues,
+            Long executionId, MALInteraction interaction)
+            throws ExecutionFailedException, ActionNotFoundException {
         if (ACTION_GPS_SENTENCE.equals(name.getValue())) {
-            return null; // Success!
+            return;
         }
 
         if (ACTION_REBOOT.equals(name.getValue())) {
             ShellCommander shell = new ShellCommander();
             String output = shell.runCommandAndGetOutputMessage(CMD_LINUX_REBOOT);
             LOGGER.log(Level.INFO, "Output: " + output);
-
-            return null; // Success!
+            return;
         }
 
         if (ACTION_CLOCK_SET_TIME.equals(name.getValue())) {
             if (attributeValues.isEmpty()) {
-                return new UInteger(0); // Error!
+                throw new ExecutionFailedException(new Union(
+                        "The time difference was not provided."));
             }
 
             AttributeValue aVal = attributeValues.get(0); // Extract the delta!
@@ -286,11 +277,11 @@ public class MCRaspberryPiAdapter extends MonitorAndControlNMFAdapter {
 
             ShellCommander shell = new ShellCommander();
             shell.runCommand("date -s \"" + str + " UTC\" | hwclock --systohc");
-
-            return null; // Success!
+            return;
         }
 
-        return new UInteger(1);  // Action service not integrated
+        throw new ActionNotFoundException(name.getValue());
     }
+
 
 }

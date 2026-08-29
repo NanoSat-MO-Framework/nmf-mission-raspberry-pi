@@ -71,18 +71,18 @@ sudo apt-get install openjdk-8-jdk
 2. Execute the following commmands on the /nanosat-mo-framework folder:
 ```
 cd /nanosat-mo-framework/
-sudo chmod +x fresh_install.sh
-sudo ./fresh_install.sh
+sudo chmod +x setup_linux_userspace.sh
+sudo ./setup_linux_userspace.sh
 ```
 
-**Warning**: If you get the error "sudo: unable to execute ./fresh_install.sh: No such file or directory", it is because the file was generated in a Windows machine and has CRLF ending. Fix it with:
+**Warning**: If you get the error "sudo: unable to execute ./setup_linux_userspace.sh: No such file or directory", it is because the file was generated in a Windows machine and has CRLF ending. Fix it with:
 ```
 sudo apt-get install dos2unix
-sudo dos2unix fresh_install.sh
-sudo ./fresh_install.sh
+sudo dos2unix setup_linux_userspace.sh
+sudo ./setup_linux_userspace.sh
 ```
 
-3. The installation should output the message: "Success! The NanoSat MO Framework was installed!". Otherwise, please read the error and fix it accordingly.
+3. The installation should output the message: "Success! The NanoSat MO Framework was set up for linux-userspace isolation!". Otherwise, please read the error and fix it accordingly.
 
 4. Start the NanoSat MO Supervisor with the command: ```sudo ./start_supervisor.sh```
 

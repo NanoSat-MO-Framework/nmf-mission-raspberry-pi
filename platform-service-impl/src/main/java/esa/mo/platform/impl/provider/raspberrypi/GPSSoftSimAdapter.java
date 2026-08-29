@@ -27,8 +27,8 @@ import esa.mo.platform.impl.provider.gen.GPSNMEAonlyAdapter;
 import esa.mo.platform.impl.provider.gen.PowerControlAdapterInterface;
 import java.io.IOException;
 import opssat.simulator.main.ESASimulator;
-import org.ccsds.moims.mo.platform.gps.structures.Position;
-import org.ccsds.moims.mo.platform.gps.structures.SatelliteInfoList;
+import org.ccsds.moims.mo.platform.structures.Position;
+import org.ccsds.moims.mo.platform.structures.SatelliteInfoList;
 import org.orekit.propagation.analytical.tle.TLE;
 
 /**

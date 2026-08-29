@@ -37,20 +37,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.ccsds.moims.mo.common.directory.structures.ProviderSummaryList;
+import org.ccsds.moims.mo.com.structures.ProviderList;
 import org.ccsds.moims.mo.mal.MALException;
 import org.ccsds.moims.mo.mal.MALInteractionException;
 import org.ccsds.moims.mo.mal.structures.*;
-import org.ccsds.moims.mo.mc.parameter.structures.ParameterRawValue;
-import org.ccsds.moims.mo.softwaremanagement.appslauncher.structures.AppDetails;
-import org.ccsds.moims.mo.softwaremanagement.packagemanagement.body.FindPackageResponse;
+import org.ccsds.moims.mo.mc.structures.ParameterRawValue;
+import org.ccsds.moims.mo.sm.structures.AppDetails;
+import org.ccsds.moims.mo.sm.packagemanagement.body.FindPackageResponse;
 
 public class NanoSat {
 
     protected HashMap<String, Long> installedApps = new HashMap<>();
     protected String name;
     protected String ipAddress = null;
-    protected ProviderSummaryList providers;
+    protected ProviderList providers;
     protected GroundMOAdapterImpl groundAdapter;
     private AppManagerGround appsManager;
     private PackageManagerGround packageManager;
@@ -241,7 +241,7 @@ public class NanoSat {
                 AppDetails appDetails = (AppDetails) app.getObject();
 
                 if (installedApps.get(appDetails.getName().toString()) == null) {
-                    installedApps.put(appDetails.getName().toString(), app.getArchiveDetails().getInstId());
+                    installedApps.put(appDetails.getName().toString(), app.getArchiveDetails().getId());
                 }
             }
         }

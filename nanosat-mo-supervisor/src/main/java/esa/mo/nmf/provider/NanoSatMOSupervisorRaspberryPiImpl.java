@@ -26,7 +26,6 @@ package esa.mo.nmf.provider;
 import esa.mo.com.impl.util.COMServicesProvider;
 import esa.mo.nmf.MonitorAndControlNMFAdapter;
 import esa.mo.nmf.nanosatmosupervisor.NanoSatMOSupervisor;
-import esa.mo.nmf.nmfpackage.NMFPackagePMBackend;
 import esa.mo.platform.impl.util.PlatformServicesConsumer;
 import esa.mo.platform.impl.util.PlatformServicesProviderInterface;
 import esa.mo.platform.impl.util.PlatformServicesProviderRaspberryPi;
@@ -90,11 +89,6 @@ public final class NanoSatMOSupervisorRaspberryPiImpl extends NanoSatMOSuperviso
             Logger.getLogger(NanoSatMOSupervisorRaspberryPiImpl.class.getName()).log(
                     Level.SEVERE, "Something went wrong!", ex);
         }
-    }
-
-    @Override
-    protected void startStatusTracking() {
-        throw new UnsupportedOperationException("Not supported yet.");
     }
 
 }

@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.ccsds.moims.mo.softwaremanagement.appslauncher.structures.AppDetails;
+import org.ccsds.moims.mo.sm.structures.AppDetails;
 
 public class AppManagerGui extends JFrame {
     private static final Logger LOGGER = Logger.getLogger(ConstellationManagementTool.class.getName());

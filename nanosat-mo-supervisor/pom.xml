@@ -4,6 +4,13 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
   
+    <parent>
+        <groupId>int.esa.nmf</groupId>
+        <artifactId>nanosat-mo-framework</artifactId>
+        <version>5.0</version>
+        <relativePath/>
+    </parent>
+
     <groupId>int.esa.nmf.mission.raspberrypi</groupId>
     <artifactId>nanosat-mo-supervisor-raspberrypi</artifactId>
     <version>1.1-SNAPSHOT</version>
@@ -52,13 +59,11 @@
     <dependencies>
         <dependency>
             <groupId>int.esa.nmf.core</groupId>
-            <artifactId>nanosat-mo-supervisor</artifactId>
-            <version>4.0-SNAPSHOT</version>
+            <artifactId>nmf-composites</artifactId>
         </dependency>
         <dependency>
             <groupId>int.esa.nmf.core</groupId>
             <artifactId>nmf-package-lib</artifactId>
-            <version>4.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>int.esa.nmf.mission.raspberrypi</groupId>
@@ -66,9 +71,9 @@
             <version>1.1-SNAPSHOT</version>
         </dependency>
         <dependency>
-            <groupId>int.esa.nmf.mission.simulator.moservices.impl</groupId>
+            <groupId>int.esa.nmf.simulator</groupId>
             <artifactId>nmf-platform-impl-sim</artifactId>
-            <version>4.0-SNAPSHOT</version>
+            <version>5.0</version>
         </dependency>
     </dependencies>
     
@@ -95,7 +100,6 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
-                <version>1.9.1</version>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
