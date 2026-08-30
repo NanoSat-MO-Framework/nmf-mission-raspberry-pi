@@ -30,7 +30,6 @@ import esa.mo.platform.impl.util.PlatformServicesConsumer;
 import esa.mo.platform.impl.util.PlatformServicesProviderInterface;
 import esa.mo.platform.impl.util.PlatformServicesProviderRaspberryPi;
 import esa.mo.platform.impl.util.PlatformServicesProviderSoftSim;
-import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.ccsds.moims.mo.mal.MALException;
@@ -58,16 +57,6 @@ public final class NanoSatMOSupervisorRaspberryPiImpl extends NanoSatMOSuperviso
 
     @Override
     public void init(final MonitorAndControlNMFAdapter mcAdapter) {
-        // Set the properties specific to this mission
-        Properties defaultprops = System.getProperties();
-        defaultprops.putAll(PropertiesTransport.getProperties());
-        defaultprops.putAll(PropertiesSettings.getProperties());
-        defaultprops.putAll(PropertiesProvider.getProperties());
-
-        Properties systemProps = System.getProperties();
-        systemProps.putAll(defaultprops);
-        System.setProperties(systemProps);
-
         super.init(mcAdapter,
                 new PlatformServicesConsumer(),
                 null
